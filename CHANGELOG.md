@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8 - 2026-12-03
+
+### Fixes
+- **Child devices** (Home Assistant 2026.12 splits multi-outlet and multi-channel devices of Matter, ZHA, HomeKit and UniFi into child devices): an entity whose child device has no area of its own takes the area of its parent device in the area filter, so it no longer drops out of its room.
+
 ## 1.0.7 - 2026-11-27
 
 ### Fixes
