@@ -293,3 +293,54 @@ test("mini card size: two rows with the banner, one without", () => {
   m._config = { entity: "switch.sump_pump", illustration: false };
   assert.equal(m.getCardSize(), 1);
 });
+
+test("editors set their schema and labels again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...wp.WP_I18N.fr };
+  for (const k of Object.keys(fr)) wp.WP_I18N.fr[k] = wp.WP_I18N.en[k];
+  try {
+    const ed = new (wp.customElements.get("water-pump-card-editor"))();
+    ed.appendChild = () => {};
+    const config = { type: "custom:water-pump-card", entity: "switch.sump_pump", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "level_start" }), wp.WP_I18N.en.ed_level_start);
+    Object.assign(wp.WP_I18N.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: "level_start" }), fr.ed_level_start);
+    assert.notEqual(JSON.stringify(form.schema), JSON.stringify(schema), "the option labels are translated");
+    // Nothing changed: the form keeps its schema.
+    const kept = form.schema;
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    assert.equal(form.schema, kept);
+  } finally {
+    Object.assign(wp.WP_I18N.fr, fr);
+  }
+});
+
+test("charter: no filled button — the start / stop button an outline on a see-through face, the frosted zoom button kept", () => {
+  for (const tag of ["water-pump-card", "water-pump-mini-card"]) {
+    const css = make(tag, SUMP).shadowRoot.innerHTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+    // Every rule that styles a button (outside of hover) leaves its face see-through.
+    for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.btn|\.zoom|\.pw)[^{}]*)\{([^}]*)\}/g)) {
+      if (/:hover/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (!bg) continue;
+      // The mini card's zoom button sits on the illustrated banner: its frosted face stays.
+      if (/\.banner/.test(sel) && /^rgba\(255,\s*255,\s*255,\s*\.\d+\)$/.test(bg[1].trim())) continue;
+      assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    assert.match(css, /\.tile \{[^}]*border-radius: 10px/);
+    if (tag === "water-pump-card") {
+      assert.match(css, /\.pw \{[^}]*border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+      assert.match(css, /\.xt \{[^}]*border-radius: 10px/);
+      assert.match(css, /\.pw\.on \{ color: var\(--c\); border-color: color-mix\(in srgb, var\(--c\) 60%, transparent\); \}/);
+    }
+  }
+});
