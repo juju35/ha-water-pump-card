@@ -385,14 +385,16 @@ export class WaterPumpCard extends RcCard {
     .rl { font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); }
     .lvl-idle .rl, .lvl-offline .rl { color: var(--secondary-text-color); }
     .rx { font-size: 13px; color: var(--secondary-text-color); }
+    /* The start / stop button: never filled (ha-* charter). An outline on a see-through face; running, an accent
+       outline and the icon in the accent color. */
     .pw { all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-          color: var(--secondary-text-color); background: var(--secondary-background-color, rgba(127,127,127,.12)); }
-    .pw.on { color: color-mix(in srgb, var(--c) 75%, var(--primary-text-color, #212121)); background: color-mix(in srgb, var(--c) 18%, transparent); }
-    .pw:hover { background: color-mix(in srgb, var(--c) 26%, transparent); }
+          color: var(--secondary-text-color); background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+    .pw.on { color: var(--c); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+    .pw:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
     .pw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .pw svg { width: 24px; height: 24px; }
     .grid { margin-top: 12px; gap: 8px; }
-    .xt { min-width: 0; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+    .xt { min-width: 0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .xh { display: flex; align-items: center; gap: 6px; min-width: 0; color: #2b8be6; }
     .xh svg { flex: none; width: 15px; height: 15px; }
