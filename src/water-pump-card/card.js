@@ -320,7 +320,10 @@ export class WaterPumpCard extends RcCard {
     const night = banner && this._night();
     const tiles = this._tileList(m);
     const minute = Math.floor(Date.now() / 60000);
-    const parts = [m.none, m.state, m.kind, m.name, m.sub, m.level, m.watts, m.alerts, m.running, tiles, m.runs, m.switchId, m.switchOn, m.pressure, banner, night, this._dark(), minute];
+    // The run under way ends now: its end would redraw the card at every update. Its duration and the strip follow the
+    // line shown and the minute.
+    const runs = m.since ? m.runs.slice(0, -1) : m.runs;
+    const parts = [m.none, m.state, m.kind, m.name, m.sub, m.level, m.watts, m.alerts, m.running, tiles, runs, m.since, this._line(m), m.switchId, m.switchOn, m.pressure, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
     const pill = m.none ? "" : this._t(`st_${m.state}`);
     const sub = m.sub ? `<div class="subt">${rcEsc(m.sub)}</div>` : "";

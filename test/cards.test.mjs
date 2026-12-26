@@ -14,7 +14,8 @@ const make = (tag, config, hass = makeHass()) => {
   const card = new cards[tag]();
   card.attachShadow();
   const nodes = {};
-  card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
+  // No <ha-card> yet at each draw: the whole card is written, for the tests to read.
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (nodes[s] ||= fakeNode()));
   card._nodes = nodes;
   card.setConfig({ type: `custom:${tag}`, ...config });
   card.hass = hass;
@@ -40,6 +41,37 @@ test("both cards are registered, with their editors and a picker entry", () => {
     assert.ok(wp.customElements.get(`${tag}-editor`), `${tag}-editor`);
   }
   assert.deepEqual(json(wp.window.customCards.map((c) => c.type)), ["water-pump-card", "water-pump-mini-card"]);
+});
+
+test("the time that goes by does not redraw the card while it shows the same", async () => {
+  let now = new Date(2026, 11, 20, 15, 30).getTime();
+  const later = load({ now: () => now });
+  // Pumping for five minutes and a bit: the minute does not change during the updates.
+  const start = now;
+  const hass = makeHass();
+  hass.callWS = async (msg) => ({ [msg.entity_ids[0]]: [[-600, 0], [-300, 650], [-299, 0], [-5.1, 640]].map(([m, s]) => ({ s: String(s), lu: (start + m * 60000) / 1000 })) });
+  for (const tag of ["water-pump-card", "water-pump-mini-card"]) {
+    const card = new later.cards[tag]();
+    card.attachShadow();
+    card.setConfig(SUMP);
+    card.hass = hass;
+    await settle();
+    await settle();
+    card.hass = { ...hass };
+    assert.match(card.shadowRoot.innerHTML, /Pumping for 5 min/);
+    let draws = 0;
+    const fill = card._fill;
+    card._fill = function (...args) {
+      draws++;
+      return fill.apply(this, args);
+    };
+    for (let i = 0; i < 120; i++) {
+      now += 160;
+      card.hass = { ...hass };
+    }
+    assert.equal(draws, 0, tag);
+    now = start;
+  }
 });
 
 test("discovery: pumps by name, switches first; the roles on the device", () => {

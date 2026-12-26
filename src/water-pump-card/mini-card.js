@@ -20,8 +20,8 @@ export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-ca
     const rest = [...m.alerts, m.share != null ? `${this._t("level")} ${Math.round(m.level)} %` : null, m.state !== "offline" ? this._line(m) : null].filter(Boolean);
     if (banner) {
       const c = this._config;
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-        <ha-card class="lvl-${m.state} bn">${this._banner(m, rest.length ? `<div class="rs">${rest.map((t, i) => chip(t, i >= m.alerts.length)).join("")}</div>` : "", night, m.none ? "" : this._t(`st_${m.state}`))}</ha-card>`;
+      const chips = rest.length ? `<div class="rs">${rest.map((t, i) => chip(t, i >= m.alerts.length)).join("")}</div>` : "";
+      this._fill(`lvl-${m.state} bn`, this._banner(m, chips, night, m.none ? "" : this._t(`st_${m.state}`)));
       const root = this.shadowRoot;
       if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
       for (const el of root.querySelectorAll(".r")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
