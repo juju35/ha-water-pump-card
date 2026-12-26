@@ -31,7 +31,8 @@ export const fakeNode = () => ({
   },
 });
 
-export const load = () => {
+// `now` (a function giving ms): the clock the cards see (Date.now() and new Date() without arguments).
+export const load = ({ now } = {}) => {
   const registry = new Map();
   class HTMLElement {
     constructor() {
@@ -83,6 +84,18 @@ export const load = () => {
     for (const fn of intervals.values()) fn();
   };
   sandbox.intervals = intervals;
+  if (now != null) {
+    const clock = typeof now === "function" ? now : () => now;
+    const Real = Date;
+    sandbox.Date = class extends Real {
+      constructor(...args) {
+        super(...(args.length ? args : [clock()]));
+      }
+      static now() {
+        return clock();
+      }
+    };
+  }
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
   const cards = ["water-pump-card"];

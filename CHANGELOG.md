@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11 - 2026-12-26
+
+### Fixes
+- The card was drawn again at every update of Home Assistant, several times a second, while the pump runs.
+- The dashboard no longer jumps back up when the card is drawn again.
+
 ## 1.0.10 - 2026-12-12
 
 ### Fixes
