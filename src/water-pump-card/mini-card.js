@@ -3,6 +3,7 @@
 // button opens the full card in place.
 import { WaterPumpCard } from "./card.js";
 import { WP_HELPERS, wpSchema } from "./editor.js";
+import { rcOn } from "../shared/in-place-redraw.js";
 
 export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-card", ".r { --t: var(--c); } .r.dim { --t: var(--rc-idle); }") {
   // Compact: the 90px banner is about two rows of 50px (one without it), for the masonry view.
@@ -24,7 +25,7 @@ export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-ca
       if (!this._fill(`lvl-${m.state} bn`, this._banner(m, chips, night, m.none ? "" : this._t(`st_${m.state}`)))) return;
       const root = this.shadowRoot;
       if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-      for (const el of root.querySelectorAll(".r")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+      for (const el of root.querySelectorAll(".r")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
       this._fitPill();
       return;
     }

@@ -1,6 +1,7 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { WP_DAY_MS, WP_HISTORY_MS, WP_KIND_ICONS, WP_ROOM, wpDur, wpPlacePill } from "./core.js";
 import { WP_SVG, wpIcon, wpScene } from "./illustration.js";
+import { rcOn } from "../shared/in-place-redraw.js";
 
 export class WaterPumpCard extends RcCard {
   static tag = "water-pump-card";
@@ -202,7 +203,18 @@ export class WaterPumpCard extends RcCard {
       </div>`;
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  _measurePill() {
     for (const row of this.shadowRoot?.querySelectorAll?.(".trow") || []) {
       const banner = row.closest(".banner");
       wpPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
@@ -351,8 +363,8 @@ export class WaterPumpCard extends RcCard {
   _bindAfter(root) {
     const m = this._items;
     if (!m || m.none) return;
-    root.querySelector(".rv")?.addEventListener("click", () => rcMoreInfo(this, m.ids.level || m.id));
-    root.querySelector(".pw")?.addEventListener("click", (ev) => {
+    rcOn(root.querySelector(".rv"), "click", () => rcMoreInfo(this, m.ids.level || m.id));
+    rcOn(root.querySelector(".pw"), "click", (ev) => {
       ev.stopPropagation();
       const { switchId, switchOn } = this._items;
       rcCall(this._hass, switchId.split(".")[0], switchOn ? "turn_off" : "turn_on", { entity_id: switchId });
