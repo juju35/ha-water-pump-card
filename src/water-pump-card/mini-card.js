@@ -21,7 +21,7 @@ export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-ca
     if (banner) {
       const c = this._config;
       const chips = rest.length ? `<div class="rs">${rest.map((t, i) => chip(t, i >= m.alerts.length)).join("")}</div>` : "";
-      this._fill(`lvl-${m.state} bn`, this._banner(m, chips, night, m.none ? "" : this._t(`st_${m.state}`)));
+      if (!this._fill(`lvl-${m.state} bn`, this._banner(m, chips, night, m.none ? "" : this._t(`st_${m.state}`)))) return;
       const root = this.shadowRoot;
       if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
       for (const el of root.querySelectorAll(".r")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
@@ -29,9 +29,7 @@ export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-ca
       return;
     }
     const chips = [this._t(`st_${m.state}`), ...rest].map((t, i) => chip(t, i > 0)).join("");
-    this._paintMini({ level: m.state, icon: this._icon(m), status: "", chips });
-    const title = this.shadowRoot.querySelector(".mini .title");
-    if (title) title.textContent = m.name;
+    this._paintMini({ level: m.state, icon: this._icon(m), status: "", chips, title: m.name });
   }
 }
 

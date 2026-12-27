@@ -19,7 +19,7 @@ export const wpScene = ({ kind, on, moving, share, alarm, alert, pressure, night
     const ay = alarm != null ? bottom - (bottom - top - 4) * alarm : null;
     const bubbles = moving
       ? [0, 1, 2]
-          .map((k) => `<circle cx="${130 + k * 6}" cy="70" r="1.4" fill="#fff" opacity="0"><animate attributeName="cy" from="70" to="${wy + 2}" dur="${WP_LOOP / 2}s" begin="${(k * WP_LOOP) / 6}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.8;0" dur="${WP_LOOP / 2}s" begin="${(k * WP_LOOP) / 6}s" repeatCount="indefinite"/></circle>`)
+          .map((k) => `<circle cx="${130 + k * 6}" cy="70" r="1.4" fill="#fff" opacity="0"><animate attributeName="cy" from="70" to="${(wy + 2).toFixed(1)}" dur="${WP_LOOP / 2}s" begin="${(k * WP_LOOP) / 6}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.8;0" dur="${WP_LOOP / 2}s" begin="${(k * WP_LOOP) / 6}s" repeatCount="indefinite"/></circle>`)
           .join("")
       : "";
     return `<rect width="200" height="80" fill="${wall}"/><rect y="24" width="200" height="56" fill="${soil}"/><rect y="24" width="200" height="2" fill="${night ? "#55483a" : "#b9a68a"}"/>

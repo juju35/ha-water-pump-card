@@ -335,12 +335,10 @@ export class WaterPumpCard extends RcCard {
         <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div>${m.none ? "" : `<span class="pill" title="${rcEsc(m.raw || pill)}" aria-label="${rcEsc(pill)}"><span class="pt">${rcEsc(pill)}</span></span>`}</div>${sub}</div>
       </div>`;
     if (m.none) {
-      this._paint("idle", `${head}<div class="none">${rcEsc(this._t("no_pump"))}</div>`, "");
-      this._fitPill();
+      if (this._paint("idle", `${head}<div class="none">${rcEsc(this._t("no_pump"))}</div>`, "")) this._fitPill();
       return;
     }
-    this._paint(m.state, head + this._readout(m), tiles.map((t) => this._tile(t)).join(""));
-    this._fitPill();
+    if (this._paint(m.state, head + this._readout(m), tiles.map((t) => this._tile(t)).join(""))) this._fitPill();
   }
 
   _afterGrid() {
@@ -356,7 +354,8 @@ export class WaterPumpCard extends RcCard {
     root.querySelector(".rv")?.addEventListener("click", () => rcMoreInfo(this, m.ids.level || m.id));
     root.querySelector(".pw")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      rcCall(this._hass, m.switchId.split(".")[0], m.switchOn ? "turn_off" : "turn_on", { entity_id: m.switchId });
+      const { switchId, switchOn } = this._items;
+      rcCall(this._hass, switchId.split(".")[0], switchOn ? "turn_off" : "turn_on", { entity_id: switchId });
     });
   }
 
