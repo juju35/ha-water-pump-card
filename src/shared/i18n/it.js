@@ -64,6 +64,7 @@ export default {
     alert_level: "Livello alto",
     alert_alarm: "Allarme",
     alert_long: "In funzione senza sosta da {d}",
+    alert_est: "Attività stimata senza sosta da {d}",
     max_run: "Allerta dopo {d} senza sosta",
     start: "Avvia",
     stop: "Arresta",

@@ -146,7 +146,7 @@ test("alerts: the float, a high level, a run too long; idle; offline", async () 
   assert.equal(a.state, "alert");
   const alerts = json(a.alerts);
   assert.deepEqual(alerts.slice(0, 2), ["Alarm", "High level 92 %"]);
-  assert.match(alerts[2], /^Running non-stop for 1[45] min$/, "a minute boundary may pass while the test runs");
+  assert.match(alerts[2], /^Estimated activity non-stop for 1[45] min$/, "a minute boundary may pass while the test runs");
   assert.equal(alerts.length, 3);
   assert.match(alarm.shadowRoot.innerHTML, /<span class="bpt">Alert<\/span>/);
   const idle = make("water-pump-card", SUMP, makeHass({ watts: "0", level: "34", history: [[-60, 0], [-13, 650], [-12, 0]] }));
@@ -394,4 +394,19 @@ test("what the activity is read from is said: a running sensor, the power or the
   for (const html of [power, outlet]) assert.doesNotMatch(html, /Pumping|Runs ·/);
   assert.match(await shown("switch.sump_pump", [], "water-pump-mini-card"), /class="bpt">Estimated</);
   assert.match(await shown("switch.sump_pump", [], "water-pump-mini-card", { illustration: false }), /<span>Estimated<\/span>/);
+});
+
+test("a run too long is told by what it is read from; an outlet left on is no alert unless max_run is written (#40)", async () => {
+  const alerts = async (entity, config = {}) => {
+    const hass = makeHass({ history: [[-60, entity.startsWith("sensor") ? 650 : "on"]] });
+    for (const id of ["sensor.sump_pump_power", "sensor.sump_pit_level"]) delete hass.states[id];
+    const card = make("water-pump-card", { entity, ...config }, hass);
+    await settle();
+    return [card._items.state, ...json(card._items.alerts)];
+  };
+  assert.deepEqual(await alerts("switch.sump_pump"), ["running"]);
+  const [state, said] = await alerts("switch.sump_pump", { max_run: 45 });
+  assert.equal(state, "alert");
+  assert.match(said, /^Outlet on for 1 h/);
+  assert.match((await alerts("binary_sensor.circulation_pump_running", { max_run: 45 }))[1], /^Running non-stop for 1 h/);
 });

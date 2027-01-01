@@ -64,6 +64,7 @@ export default {
     alert_level: "Wysoki poziom",
     alert_alarm: "Alarm",
     alert_long: "Pracuje bez przerwy od {d}",
+    alert_est: "Szacowana praca bez przerwy od {d}",
     max_run: "Alarm po {d} bez przerwy",
     start: "Uruchom",
     stop: "Zatrzymaj",

@@ -64,6 +64,7 @@ export default {
     alert_level: "Vysoká hladina",
     alert_alarm: "Alarm",
     alert_long: "Beží bez prestávky {d}",
+    alert_est: "Odhadovaná činnosť bez prestávky {d}",
     max_run: "Výstraha po {d} bez prestávky",
     start: "Spustiť",
     stop: "Zastaviť",

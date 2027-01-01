@@ -64,6 +64,7 @@ export default {
     alert_level: "Højt niveau",
     alert_alarm: "Alarm",
     alert_long: "Har kørt uafbrudt i {d}",
+    alert_est: "Anslået aktivitet uafbrudt i {d}",
     max_run: "Advarsel efter {d} uafbrudt",
     start: "Start",
     stop: "Stop",

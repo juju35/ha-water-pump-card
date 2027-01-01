@@ -64,6 +64,7 @@ export default {
     alert_level: "Niveau haut",
     alert_alarm: "Alarme",
     alert_long: "Tourne sans arrêt depuis {d}",
+    alert_est: "Activité estimée sans arrêt depuis {d}",
     max_run: "Alerte après {d} sans arrêt",
     start: "Démarrer",
     stop: "Arrêter",

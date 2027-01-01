@@ -64,6 +64,7 @@ export default {
     alert_level: "Hög nivå",
     alert_alarm: "Larm",
     alert_long: "Har gått oavbrutet i {d}",
+    alert_est: "Uppskattad aktivitet oavbrutet i {d}",
     max_run: "Varning efter {d} oavbrutet",
     start: "Starta",
     stop: "Stoppa",

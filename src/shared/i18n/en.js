@@ -64,6 +64,7 @@ export default {
     alert_level: "High level",
     alert_alarm: "Alarm",
     alert_long: "Running non-stop for {d}",
+    alert_est: "Estimated activity non-stop for {d}",
     max_run: "Alert after {d} non-stop",
     start: "Start",
     stop: "Stop",

@@ -64,6 +64,7 @@ export default {
     alert_level: "Hoog niveau",
     alert_alarm: "Alarm",
     alert_long: "Draait al {d} zonder stoppen",
+    alert_est: "Geschatte activiteit al {d} zonder stoppen",
     max_run: "Waarschuwing na {d} zonder stoppen",
     start: "Starten",
     stop: "Stoppen",

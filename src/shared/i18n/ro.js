@@ -64,6 +64,7 @@ export default {
     alert_level: "Nivel ridicat",
     alert_alarm: "Alarmă",
     alert_long: "Funcționează fără oprire de {d}",
+    alert_est: "Activitate estimată fără oprire de {d}",
     max_run: "Alertă după {d} fără oprire",
     start: "Pornește",
     stop: "Oprește",

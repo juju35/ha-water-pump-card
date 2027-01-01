@@ -64,6 +64,7 @@ export default {
     alert_level: "Augsts līmenis",
     alert_alarm: "Trauksme",
     alert_long: "Darbojas bez pārtraukuma jau {d}",
+    alert_est: "Aplēstā darbība bez pārtraukuma jau {d}",
     max_run: "Brīdinājums pēc {d} bez pārtraukuma",
     start: "Palaist",
     stop: "Apturēt",

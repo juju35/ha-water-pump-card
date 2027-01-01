@@ -64,6 +64,7 @@ export default {
     alert_level: "Magas szint",
     alert_alarm: "Riasztás",
     alert_long: "{d} óta megállás nélkül megy",
+    alert_est: "Becsült működés megállás nélkül {d} óta",
     max_run: "Riasztás {d} megállás nélkül után",
     start: "Indítás",
     stop: "Leállítás",

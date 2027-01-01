@@ -64,6 +64,7 @@ export default {
     alert_level: "Hoher Füllstand",
     alert_alarm: "Alarm",
     alert_long: "Läuft ununterbrochen seit {d}",
+    alert_est: "Geschätzte Aktivität ununterbrochen seit {d}",
     max_run: "Alarm nach {d} Dauerlauf",
     start: "Starten",
     stop: "Stoppen",

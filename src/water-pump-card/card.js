@@ -94,12 +94,13 @@ export class WaterPumpCard extends RcCard {
     const level = wpNum(levelSt);
     const share = level == null ? null : Math.min(100, Math.max(0, level)) / 100;
     const alarmAt = c.level_alarm != null && c.level_alarm !== "" ? Number(c.level_alarm) : share != null && kind === "sump" ? 85 : null;
-    const maxRun = c.max_run != null && c.max_run !== "" ? Number(c.max_run) : WP_MAX_RUN[kind];
+    // An outlet left on tells nothing of the pump: no limit there but the one written.
+    const maxRun = c.max_run != null && c.max_run !== "" ? Number(c.max_run) : guess === "plug" ? 0 : WP_MAX_RUN[kind];
     const alarmSt = st("alarm");
     const alerts = [];
     if (alarmSt?.state === "on") alerts.push(this._t("alert_alarm"));
     if (share != null && alarmAt != null && level >= alarmAt) alerts.push(`${this._t("alert_level")} ${Math.round(level)} %`);
-    if (current && maxRun > 0 && now - current.start > maxRun * 60000) alerts.push(this._t("alert_long", { d: wpDur(now - current.start) }));
+    if (current && maxRun > 0 && now - current.start > maxRun * 60000) alerts.push(this._t(guess === "plug" ? "plug_for" : guess ? "alert_est" : "alert_long", { d: wpDur(now - current.start) }));
     const offline = !ent || (rcUnavailable(ent) && !(sig && !rcUnavailable(sig)));
     const state = offline ? "offline" : alerts.length ? "alert" : running ? "running" : "idle";
     const pr = st("pressure");

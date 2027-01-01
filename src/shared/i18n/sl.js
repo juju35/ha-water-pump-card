@@ -64,6 +64,7 @@ export default {
     alert_level: "Visok nivo",
     alert_alarm: "Alarm",
     alert_long: "Deluje brez ustavitve že {d}",
+    alert_est: "Ocenjeno delovanje brez ustavitve že {d}",
     max_run: "Opozorilo po {d} brez ustavitve",
     start: "Zaženi",
     stop: "Ustavi",

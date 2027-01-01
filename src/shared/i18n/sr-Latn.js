@@ -65,6 +65,7 @@ export default {
     alert_level: "Visok nivo",
     alert_alarm: "Alarm",
     alert_long: "Radi bez prekida već {d}",
+    alert_est: "Procenjen rad bez prekida već {d}",
     max_run: "Upozorenje posle {d} bez prekida",
     start: "Pokreni",
     stop: "Zaustavi",
