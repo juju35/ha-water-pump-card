@@ -16,20 +16,20 @@ export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-ca
     const banner = this._config.illustration !== false;
     const night = banner && this._night();
     const minute = Math.floor(Date.now() / 60000);
-    if (!this._changed(["mini", m.state, m.level, m.watts, m.alerts, m.running, m.kind, m.name, m.sub, banner, night, this._dark(), minute])) return;
+    if (!this._changed(["mini", m.state, m.level, m.watts, m.alerts, m.running, m.guess, m.kind, m.name, m.sub, banner, night, this._dark(), minute])) return;
     const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.ids.level || m.id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
     const rest = [...m.alerts, m.share != null ? `${this._t("level")} ${Math.round(m.level)} %` : null, m.state !== "offline" ? this._line(m) : null].filter(Boolean);
     if (banner) {
       const c = this._config;
       const chips = rest.length ? `<div class="rs">${rest.map((t, i) => chip(t, i >= m.alerts.length)).join("")}</div>` : "";
-      if (!this._fill(`lvl-${m.state} bn`, this._banner(m, chips, night, m.none ? "" : this._t(`st_${m.state}`)))) return;
+      if (!this._fill(`lvl-${m.state} bn`, this._banner(m, chips, night, m.none ? "" : this._stateText(m)))) return;
       const root = this.shadowRoot;
       if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
       for (const el of root.querySelectorAll(".r")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
       this._fitPill();
       return;
     }
-    const chips = [this._t(`st_${m.state}`), ...rest].map((t, i) => chip(t, i > 0)).join("");
+    const chips = [this._stateText(m), ...rest].map((t, i) => chip(t, i > 0)).join("");
     this._paintMini({ level: m.state, icon: this._icon(m), status: "", chips, title: m.name });
   }
 }

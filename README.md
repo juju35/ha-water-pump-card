@@ -46,13 +46,13 @@ The cards share the look of the other ha-* cards (illustrated header with a stat
 
 `custom:water-pump-card` — The pump of `entity`: its switch, its running binary sensor, or its power sensor (the first pump of the home when none is set).
 
-- **Running**, from its running sensor, else its power (at or above `threshold`), else its switch; *Pumping for 38 s*, or *Last run 12 min ago*
+- **Running**, from its running sensor, else its power (at or above `threshold`), else its switch; *Pumping for 38 s*, or *Last run 12 min ago*. Without a running sensor, the card says what it deduces this from: *Estimated activity* and *Electrical activity* from the power, *Powered* and *Outlet on* from the switch alone
 - **Level**: with a level sensor (in %, on the pump's device or set with `level`), a gauge of the pit or tank with its **start**, **stop** and **alarm** marks (`level_start`, `level_stop`, `level_alarm`; 85 % for a sump pump by default), the level in big. Without one, the power in big while it pumps
 - **Three tiles**: the pressure and the flow when the pump reports them, then today's cycles, their average length, the volume pumped today or the runtime, the power
 - **Runs of the last 24 hours**: one bar per run on a day-long strip, from Home Assistant's history (`show_runs: false` hides it)
-- **Alerts** (red): the alarm sensor on (a high-level float, a fault; found on the device or set with `alarm`), the level at or above its alarm mark, the pump running non-stop longer than `max_run` minutes (10 for a sump pump, 30 for a water pump, never for an industrial one; `0` turns it off). Otherwise *No alarm*
+- **Alerts** (red): the alarm sensor on (a high-level float, a fault; found on the device or set with `alarm`), the level at or above its alarm mark, the pump running non-stop longer than `max_run` minutes (10 for a sump pump, 30 for a water pump, never for an industrial one, nor for a pump known by its switch alone, whose outlet may stay on for good; `0` turns it off). Otherwise *No alarm*
 - **The switch**: a round button starts and stops the pump (`show_controls: false` removes it)
-- **Illustrated header**: a 90 px banner with the pump drawn in its place — a sump pump in its pit in the basement's soil, its water at the level and its alarm line, the discharge pipe running while it pumps; a water pump between its well and the tap, with its pressure gauge; an industrial pump on its skid, its motor's fan turning — on a ground strip; the name, the area and the state (*Pumping*, *Idle*, *Alert*) at the left, beside a round badge whose icon takes the state's colour. By night (with a dark Home Assistant theme; `illustration_theme: day | night` forces it) the scene is dark. `illustration: false` brings back the classic header
+- **Illustrated header**: a 90 px banner with the pump drawn in its place — a sump pump in its pit in the basement's soil, its water at the level and its alarm line, the discharge pipe running while it pumps; a water pump between its well and the tap, with its pressure gauge; an industrial pump on its skid, its motor's fan turning — on a ground strip; the name, the area and the state (*Pumping* — *Estimated* or *Powered* when it is deduced —, *Idle*, *Alert*) at the left, beside a round badge whose icon takes the state's colour. By night (with a dark Home Assistant theme; `illustration_theme: day | night` forces it) the scene is dark. `illustration: false` brings back the classic header
 - `animations: false` stops the water and the fan (also when the system asks for reduced motion)
 
 The kind of pump is found from its name (in any of the card's languages: *Pompe de relevage*, *Sump pump*, *Surpresseur*, *Brunnenpumpe*…), else set with `kind`:
@@ -157,7 +157,7 @@ entity: switch.sump_pump
 | `level_start` | both | number | | The level (%) at which the pump starts: a mark on the gauge |
 | `level_stop` | both | number | | The level (%) at which it stops: a mark on the gauge |
 | `level_alarm` | both | number | `85` for a sump pump | The level (%) of the alarm: a mark, and an alert at or above it |
-| `max_run` | both | number | by kind | Minutes non-stop before an alert (`0`: never) |
+| `max_run` | both | number | by kind | Minutes non-stop before an alert (`0`: never). With a switch alone: none unless written |
 | `illustration` | both | boolean | `true` | The illustrated header (`false`: the classic header) |
 | `illustration_theme` | both | string | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_runs` | both | boolean | `true` | The runs of the last 24 hours |
