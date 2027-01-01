@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2027-01-01
 
 ### Features
 - **What the pump's activity is read from**: without a running sensor, the card no longer says *Pumping*. From the power, it says *Estimated activity* and *Electrical activity · last 24 hours*; from the switch alone, *Powered* and *Outlet on*. An outlet left on no longer gives an alert by itself: write `max_run` to have one. The durations and the strip are computed as before, and nothing changes with a running sensor (#40).
