@@ -161,7 +161,7 @@ entity: switch.sump_pump
 | `illustration` | both | boolean | `true` | The illustrated header (`false`: the classic header) |
 | `illustration_theme` | both | string | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_runs` | both | boolean | `true` | The runs of the last 24 hours |
-| `animations` | both | boolean | `true` | Running water and turning fan |
+| `animations` | both | boolean | `true` | Running water and turning fan. `false` stops everything that moves in this card, its transitions too |
 | `show_controls` | both | boolean | `true` | The switch |
 | `zoom` | mini | boolean | `true` | The zoom button at the top right: it switches to the full card and back |
 | `language` | both | string | Home Assistant's | One of the [languages](#translations) |
