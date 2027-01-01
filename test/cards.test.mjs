@@ -58,7 +58,7 @@ test("the time that goes by does not redraw the card while it shows the same", a
     await settle();
     await settle();
     card.hass = { ...hass };
-    assert.match(card.shadowRoot.innerHTML, /Pumping for 5 min/);
+    assert.match(card.shadowRoot.innerHTML, /Estimated activity for 5 min/);
     let draws = 0;
     const fill = card._fill;
     card._fill = function (...args) {
@@ -125,12 +125,12 @@ test("full card: pumping, the level gauge with its marks, tiles, runs and the sw
   assert.equal(m.alarmAt, 85, "a sump pump's alarm level by default");
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-pit"/);
-  assert.match(html, /<span class="bpt">Pumping<\/span>/);
+  assert.match(html, /<span class="bpt">Estimated<\/span>/);
   assert.match(html, /<span class="wt" style="height:62%">/);
   assert.match(html, /Alarm 85 %/);
   assert.match(html, /Start 60 %/);
   // The history is stamped when the card asks for it and the run read when it renders: a slow runner adds a second or two.
-  assert.match(html, /Pumping for 3[0-3] s/);
+  assert.match(html, /Estimated activity for 3[0-3] s/);
   assert.match(html, /Cycles today/);
   assert.match(html, /class="run"/);
   assert.match(html, /No alarm/);
@@ -152,7 +152,7 @@ test("alerts: the float, a high level, a run too long; idle; offline", async () 
   const idle = make("water-pump-card", SUMP, makeHass({ watts: "0", level: "34", history: [[-60, 0], [-13, 650], [-12, 0]] }));
   await settle();
   assert.equal(idle._items.state, "idle");
-  assert.match(idle.shadowRoot.innerHTML, /Last run 12 min ago/);
+  assert.match(idle.shadowRoot.innerHTML, /Last activity 12 min ago/);
   const gone = make("water-pump-card", SUMP, makeHass({ sw: "unavailable", watts: "unavailable", level: "unavailable" }));
   assert.equal(gone._items.state, "offline");
   assert.doesNotMatch(gone.shadowRoot.innerHTML, /class="xt"/);
@@ -375,4 +375,23 @@ test("charter: no filled button — the start / stop button an outline on a see-
       assert.match(css, /\.pw\.on \{ color: var\(--c\); border-color: color-mix\(in srgb, var\(--c\) 60%, transparent\); \}/);
     }
   }
+});
+
+test("what the activity is read from is said: a running sensor, the power or the outlet alone (#40)", async () => {
+  const shown = async (entity, drop = [], tag = "water-pump-card", config = {}) => {
+    const hass = makeHass({ history: entity.startsWith("switch.") && drop.length ? HISTORY.map(([m, w]) => [m, w ? "on" : "off"]) : HISTORY.map(([m, w]) => [m, entity.startsWith("binary") ? (w ? "on" : "off") : w]) });
+    for (const id of drop) delete hass.states[id];
+    const card = make(tag, { entity, ...config }, hass);
+    await settle();
+    return card.shadowRoot.innerHTML;
+  };
+  const real = await shown("binary_sensor.circulation_pump_running");
+  for (const text of [/class="bpt">Pumping</, /Pumping for 3[0-3] s/, /Runs · last 24 hours/]) assert.match(real, text);
+  const power = await shown("switch.sump_pump");
+  for (const text of [/class="bpt">Estimated</, /Estimated activity for 3[0-3] s/, /Electrical activity · last 24 hours/]) assert.match(power, text);
+  const outlet = await shown("switch.sump_pump", ["sensor.sump_pump_power", "sensor.sump_pit_level"]);
+  for (const text of [/class="bpt">Powered</, /class="big">Powered</, /Outlet on for 3[0-3] s/, /Outlet on · last 24 hours/]) assert.match(outlet, text);
+  for (const html of [power, outlet]) assert.doesNotMatch(html, /Pumping|Runs ·/);
+  assert.match(await shown("switch.sump_pump", [], "water-pump-mini-card"), /class="bpt">Estimated</);
+  assert.match(await shown("switch.sump_pump", [], "water-pump-mini-card", { illustration: false }), /<span>Estimated<\/span>/);
 });

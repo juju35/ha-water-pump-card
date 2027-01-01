@@ -72,6 +72,8 @@ export class WaterPumpCard extends RcCard {
     const threshold = Number(c.threshold) >= 0 ? Number(c.threshold) : 20;
     // What says the pump runs: its running sensor, else its power, else its switch.
     const signal = e.running || e.power || e.switch;
+    // Deduced from the power drawn ("est") or from the outlet alone ("plug"): the card then says what was measured (#40).
+    const guess = e.running ? "" : e.power ? "est" : e.switch ? "plug" : "";
     const watts = (() => {
       const p = st("power");
       const v = wpNum(p);
@@ -109,6 +111,7 @@ export class WaterPumpCard extends RcCard {
       ids: e,
       state,
       running,
+      guess,
       kind,
       name,
       // The kind without its examples in brackets: "Water pump", not "Water pump (well, booster)".
@@ -165,14 +168,20 @@ export class WaterPumpCard extends RcCard {
     return WP_KIND_ICONS[m.kind] || "mdi:water-pump";
   }
 
+  // The state as the pill and the big reading say it: pumping, or what the card deduces it from.
+  _stateText(m) {
+    if (m.state === "running" && m.guess) return this._t(`st_${m.guess}`);
+    return this._t(`st_${m.state}`);
+  }
+
   // The line under the big reading: how long it has pumped, or how long ago it last did.
   _line(m) {
     const now = Date.now();
     if (m.state === "offline") return "";
-    if (m.running && m.since) return this._t("running_for", { d: wpDur(now - m.since) });
-    if (m.running) return this._t("st_running");
-    if (m.lastRun) return this._t("last_run", { d: wpDur(now - m.lastRun.end) });
-    return m.history ? this._t("no_run") : this._t(`st_${m.state === "alert" ? "idle" : m.state}`);
+    if (m.running && m.since) return this._t(m.guess ? `${m.guess}_for` : "running_for", { d: wpDur(now - m.since) });
+    if (m.running) return this._t(m.guess ? `st_${m.guess}` : "st_running");
+    if (m.lastRun) return this._t(m.guess ? "last_act" : "last_run", { d: wpDur(now - m.lastRun.end) });
+    return m.history ? this._t(m.guess ? "no_act" : "no_run") : this._t(`st_${m.state === "alert" ? "idle" : m.state}`);
   }
 
   _banner(m, sub, night, pill = "") {
@@ -268,7 +277,7 @@ export class WaterPumpCard extends RcCard {
 
   _readout(m) {
     const c = this._config;
-    const big = m.share != null ? [String(Math.round(m.level)), "%"] : m.watts != null && m.running ? rcWatts(m.watts, this._lang()).split(" ") : [this._t(m.running ? "st_running" : m.state === "offline" ? "st_offline" : "st_idle"), ""];
+    const big = m.share != null ? [String(Math.round(m.level)), "%"] : m.watts != null && m.running ? rcWatts(m.watts, this._lang()).split(" ") : [this._t(m.running ? (m.guess ? `st_${m.guess}` : "st_running") : m.state === "offline" ? "st_offline" : "st_idle"), ""];
     const power =
       m.switchId && c.show_controls !== false
         ? `<button class="pw${m.switchOn ? " on" : ""}" data-k="power" aria-pressed="${m.switchOn}" aria-label="${rcEsc(this._t(m.switchOn ? "stop" : "start"))}" title="${rcEsc(this._t(m.switchOn ? "stop" : "start"))}">${wpIcon(WP_SVG.power)}</button>`
@@ -292,8 +301,9 @@ export class WaterPumpCard extends RcCard {
       .filter((r) => r.end > from)
       .map((r) => `<span class="run" style="left:${x(r.start).toFixed(2)}%;width:max(3px, ${(x(r.end) - x(r.start)).toFixed(2)}%)"></span>`)
       .join("");
-    return `<div class="rn"><div class="sh">${wpIcon(WP_SVG.runs)}<span>${rcEsc(this._t("runs_24h"))}</span></div>
-      <div class="strip" role="img" aria-label="${rcEsc(this._t("runs_24h"))}">${bars}</div>
+    const title = rcEsc(this._t(m.guess === "est" ? "act_24h" : m.guess ? "plug_24h" : "runs_24h"));
+    return `<div class="rn"><div class="sh">${wpIcon(WP_SVG.runs)}<span>${title}</span></div>
+      <div class="strip" role="img" aria-label="${title}">${bars}</div>
       <div class="gx"><span>−24 h</span><span>−12 h</span><span>${rcEsc(this._t("now"))}</span></div></div>`;
   }
 
@@ -335,9 +345,9 @@ export class WaterPumpCard extends RcCard {
     // The run under way ends now: its end would redraw the card at every update. Its duration and the strip follow the
     // line shown and the minute.
     const runs = m.since ? m.runs.slice(0, -1) : m.runs;
-    const parts = [m.none, m.state, m.kind, m.name, m.sub, m.level, m.watts, m.alerts, m.running, tiles, runs, m.since, this._line(m), m.switchId, m.switchOn, m.pressure, banner, night, this._dark(), minute];
+    const parts = [m.none, m.state, m.kind, m.name, m.sub, m.level, m.watts, m.alerts, m.running, m.guess, tiles, runs, m.since, this._line(m), m.switchId, m.switchOn, m.pressure, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
-    const pill = m.none ? "" : this._t(`st_${m.state}`);
+    const pill = m.none ? "" : this._stateText(m);
     const sub = m.sub ? `<div class="subt">${rcEsc(m.sub)}</div>` : "";
     const head = banner
       ? this._banner(m, sub, night, pill)
