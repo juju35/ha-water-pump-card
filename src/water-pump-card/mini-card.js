@@ -37,7 +37,7 @@ export class WaterPumpMiniCard extends rcMini(WaterPumpCard, "water-pump-mini-ca
 export const WaterPumpMiniCardEditor = rcEditor({
   card: WaterPumpMiniCard,
   helpers: WP_HELPERS,
-  schema: wpSchema(["show_title", "illustration", "show_runs", "animations", "show_controls", "zoom"]),
+  schema: wpSchema(["show_title", "show_subtitle", "illustration", "show_readout", "show_runs", "animations", "show_controls", "zoom"]),
 });
 
 rcRegister(

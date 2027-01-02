@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **A compact card**: `show_subtitle: false` and `show_readout: false` leave out the subtitle and the large value, `tiles` chooses the tiles and their order, each on its own, in YAML and in the visual editor. *Estimated activity* and the alerts stay (#42).
+
 ## 1.1.0 - 2027-01-01
 
 ### Features

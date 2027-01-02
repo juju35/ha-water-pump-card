@@ -410,3 +410,24 @@ test("a run too long is told by what it is read from; an outlet left on is no al
   assert.match(said, /^Outlet on for 1 h/);
   assert.match((await alerts("binary_sensor.circulation_pump_running", { max_run: 45 }))[1], /^Running non-stop for 1 h/);
 });
+
+test("compact card: the subtitle, the large value and the tiles each on their own (#42)", async () => {
+  const html = async (config, hass) => {
+    const card = make("water-pump-card", { entity: "switch.well_pump", ...config }, makeHass(hass ?? { history: HISTORY }));
+    await settle();
+    return card.shadowRoot.innerHTML;
+  };
+  const labels = (out) => [...out.matchAll(/class="xl">([^<]*)</g)].map((m) => m[1]);
+  const all = await html({});
+  assert.match(all, /class="rd"/);
+  assert.match(all, /class="subt"/);
+  const out = await html({ show_subtitle: false, show_readout: false, tiles: ["runtime"] });
+  assert.doesNotMatch(out, /class="rd"|class="subt"/);
+  assert.deepEqual(labels(out), ["Runtime today"]);
+  assert.match(out, /class="strip"/);
+  assert.match(await html({ show_readout: false }), /class="subt"/);
+  assert.deepEqual(labels(await html({ tiles: ["runtime", "cycles", "runtime", "toString", "nope"] })), ["Runtime today", labels(await html({ tiles: ["cycles"] }))[0]]);
+  assert.deepEqual(labels(await html({ tiles: [] })), []);
+  // What is deduced from the draw and the alerts are told without the large value.
+  assert.match(await html({ show_readout: false, tiles: ["runtime"], max_run: 5 }, { history: [[-60, 0], [-20, 300]] }), /Estimated activity/);
+});

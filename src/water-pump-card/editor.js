@@ -1,5 +1,5 @@
 // ── Editor ───────────────────────────────────────────────────────────────────
-import { WaterPumpCard } from "./card.js";
+import { WP_TILES, WaterPumpCard } from "./card.js";
 
 export const wpSchema = (booleans) => (lang) => [
   { name: "entity", selector: { entity: { domain: ["switch", "binary_sensor", "sensor", "input_boolean"] } } },
@@ -16,6 +16,7 @@ export const wpSchema = (booleans) => (lang) => [
   { name: "level_stop", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
   { name: "level_alarm", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
   { name: "max_run", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },
+  { name: "tiles", selector: { select: { multiple: true, mode: "dropdown", options: Object.entries(WP_TILES).map(([value, key]) => ({ value, label: rcT(WP_I18N, lang, key) })) } } },
   ...rcBooleans(...booleans),
   {
     name: "illustration_theme",
@@ -24,12 +25,12 @@ export const wpSchema = (booleans) => (lang) => [
   ...rcAdvanced(WP_I18N, lang, "language"),
 ];
 
-export const WP_HELPERS = ["entity", "title", "level", "alarm", "threshold", "max_run", "zoom", "language"];
+export const WP_HELPERS = ["entity", "title", "level", "alarm", "threshold", "max_run", "tiles", "show_readout", "zoom", "language"];
 
 export const WaterPumpCardEditor = rcEditor({
   card: WaterPumpCard,
   helpers: WP_HELPERS,
-  schema: wpSchema(["show_title", "illustration", "show_runs", "animations", "show_controls"]),
+  schema: wpSchema(["show_title", "show_subtitle", "illustration", "show_readout", "show_runs", "animations", "show_controls"]),
 });
 
 rcRegister(
