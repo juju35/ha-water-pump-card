@@ -141,11 +141,22 @@ type: custom:water-pump-mini-card
 entity: switch.sump_pump
 ```
 
+A compact card with only the name, the state, today's runtime and the last 24 hours:
+
+```yaml
+type: custom:water-pump-card
+entity: switch.sump_pump
+show_subtitle: false
+show_readout: false
+tiles: [runtime]
+```
+
 | Option | Card | Type | Default | Description |
 |---|---|---|---|---|
 | `entity` | both | string | the first pump found | The pump's switch, its running binary sensor, or its power sensor |
 | `title` | both | string | the device's name | Card title |
 | `show_title` | both | boolean | `true` | Show the title |
+| `show_subtitle` | both | boolean | `true` | The room and the kind of pump under the title (the mini card shows them on its full card) |
 | `navigation_path` | both | string | | A tap on the header opens this dashboard path |
 | `kind` | both | string | `auto` | The kind of pump (see the table above); `auto` finds it from the name |
 | `level` | both | string | the device's | The pit's or tank's level, in % |
@@ -161,6 +172,8 @@ entity: switch.sump_pump
 | `illustration` | both | boolean | `true` | The illustrated header (`false`: the classic header) |
 | `illustration_theme` | both | string | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_runs` | both | boolean | `true` | The runs of the last 24 hours |
+| `show_readout` | both | boolean | `true` | The level or the power in large, its gauge, the line under it and the switch. The state and the alerts stay in any case |
+| `tiles` | both | list | the first three with a value | The tiles to show, in this order: `pressure`, `flow`, `cycles`, `average`, `volume`, `runtime`, `power`. An empty list shows none |
 | `animations` | both | boolean | `true` | Running water and turning fan. `false` stops everything that moves in this card, its transitions too |
 | `show_controls` | both | boolean | `true` | The switch |
 | `zoom` | mini | boolean | `true` | The zoom button at the top right: it switches to the full card and back |

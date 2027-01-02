@@ -3,10 +3,13 @@ import { WP_DAY_MS, WP_HISTORY_MS, WP_KIND_ICONS, WP_ROOM, wpDur, wpPlacePill } 
 import { WP_SVG, wpIcon, wpScene } from "./illustration.js";
 import { rcOn } from "../shared/in-place-redraw.js";
 
+// The names of the tiles in `tiles`.
+export const WP_TILES = { pressure: "t_pressure", flow: "t_flow", cycles: "t_cycles", average: "t_avg", volume: "t_volume", runtime: "t_runtime", power: "t_power" };
+
 export class WaterPumpCard extends RcCard {
   static tag = "water-pump-card";
   static i18n = WP_I18N;
-  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", threshold: 20, show_runs: true, animations: true, show_controls: true };
+  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", threshold: 20, show_subtitle: true, show_readout: true, show_runs: true, animations: true, show_controls: true };
 
   static getStubConfig(hass) {
     const entity = hass ? wpPumps(hass)[0] : undefined;
@@ -278,6 +281,8 @@ export class WaterPumpCard extends RcCard {
 
   _readout(m) {
     const c = this._config;
+    // What is deduced is still told by the state, the alerts are chips of their own.
+    if (c.show_readout === false) return "";
     const big = m.share != null ? [String(Math.round(m.level)), "%"] : m.watts != null && m.running ? rcWatts(m.watts, this._lang()).split(" ") : [this._t(m.running ? (m.guess ? `st_${m.guess}` : "st_running") : m.state === "offline" ? "st_offline" : "st_idle"), ""];
     const power =
       m.switchId && c.show_controls !== false
@@ -321,7 +326,11 @@ export class WaterPumpCard extends RcCard {
       ["clock", "t_runtime", m.history ? [wpDur(m.runtime), ""] : null],
       ["bolt", "t_power", m.watts != null ? rcWatts(m.watts, this._lang()).split(" ") : null],
     ];
-    return m.state === "offline" ? [] : all.filter((t) => t[2]).slice(0, 3);
+    if (m.state === "offline") return [];
+    // `tiles`: the ones to show, in that order, instead of the first three that have a value.
+    const wanted = this._config.tiles;
+    if (Array.isArray(wanted)) return [...new Set(wanted)].map((k) => all.find((t) => t[1] === WP_TILES[k])).filter((t) => t?.[2]);
+    return all.filter((t) => t[2]).slice(0, 3);
   }
 
   _tile([icon, label, [value, unit]]) {
@@ -349,7 +358,7 @@ export class WaterPumpCard extends RcCard {
     const parts = [m.none, m.state, m.kind, m.name, m.sub, m.level, m.watts, m.alerts, m.running, m.guess, tiles, runs, m.since, this._line(m), m.switchId, m.switchOn, m.pressure, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
     const pill = m.none ? "" : this._stateText(m);
-    const sub = m.sub ? `<div class="subt">${rcEsc(m.sub)}</div>` : "";
+    const sub = m.sub && c.show_subtitle !== false ? `<div class="subt">${rcEsc(m.sub)}</div>` : "";
     const head = banner
       ? this._banner(m, sub, night, pill)
       : `
@@ -419,6 +428,7 @@ export class WaterPumpCard extends RcCard {
     .pw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .pw svg { width: 24px; height: 24px; }
     .grid { margin-top: 12px; gap: 8px; }
+    .xt:only-child { grid-column: 1 / -1; }
     .xt { min-width: 0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .xh { display: flex; align-items: center; gap: 6px; min-width: 0; color: #2b8be6; }
